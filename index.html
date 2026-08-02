@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cornerstone Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Fraunces:ital,wght@1,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #16121f; color: #f2efe6; padding: 16px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-family: 'Saira Condensed', sans-serif; font-size: 34px; color: #e8c874; letter-spacing: .5px; }
+  .verse { font-family: 'Fraunces', serif; font-style: italic; color: #c9ab6a; font-size: 14px; margin: 6px 0 14px; line-height: 1.5; }
+  .search { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #3c3158; background: #201a30; color: #f2efe6; font-size: 15px; font-family: 'Inter', sans-serif; margin-bottom: 14px; }
+  .sec { margin-bottom: 20px; }
+  .sec h2 { font-family: 'Saira Condensed', sans-serif; font-size: 23px; color: #e8c874; margin-bottom: 8px; border-bottom: 1px solid #3c3158; padding-bottom: 5px; }
+  .tile { display: block; background: #221b33; border: 1px solid #3c3158; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; text-decoration: none; color: #f2efe6; position: relative; }
+  .tile:active { background: #2b2342; }
+  .tile .nm { font-weight: 700; font-size: 15px; padding-right: 118px; }
+  .tile .ds { font-size: 12px; color: #a99cc4; margin-top: 2px; padding-right: 118px; }
+  .badge { position: absolute; top: 12px; right: 64px; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 999px; letter-spacing: .3px; }
+  .b-gh { background: #1f3a2c; color: #8fd6a5; border: 1px solid #2f5c44; }
+  .b-as { background: #33261a; color: #f0c95c; border: 1px solid #5c4a2f; }
+  .edit { position: absolute; top: 9px; right: 10px; background: #35294f; color: #cbb8ee; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+  .nolink { font-size: 11px; color: #d98c8c; margin-top: 4px; }
+  .card { background: #221b33; border: 1px solid #3c3158; border-radius: 14px; padding: 14px; margin: 14px 0; }
+  .card h3 { font-family: 'Saira Condensed', sans-serif; font-size: 19px; color: #e8c874; margin-bottom: 6px; }
+  label { display: block; font-size: 12px; color: #a99cc4; margin: 8px 0 3px; }
+  input, select { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid #3c3158; background: #171126; color: #f2efe6; font-size: 14px; font-family: 'Inter', sans-serif; }
+  .btn { display: block; width: 100%; padding: 12px; margin-top: 10px; background: #e8c874; color: #16121f; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 14px; }
+  .btn.ghost { background: transparent; color: #e8c874; border: 1px solid #e8c874; }
+  .btn.danger { background: transparent; color: #d98c8c; border: 1px solid #6b3a3a; }
+  .footer { text-align: center; font-size: 12px; color: #8a7fa8; margin: 20px 0 8px; font-family: 'Fraunces', serif; font-style: italic; }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #e8c874; color: #16121f; font-weight: 700; padding: 10px 18px; border-radius: 999px; font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 9; }
+  .toast.show { opacity: 1; }
+  .count { font-size: 11px; color: #8a7fa8; font-weight: 400; }
+  #lock { position: fixed; inset: 0; background: #16121f; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .lockbox { max-width: 380px; width: 100%; text-align: center; }
+  .lockbox .keyicon { font-size: 44px; margin-bottom: 10px; }
+  .lockbox h1 { margin-bottom: 4px; }
+  .err { color: #d98c8c; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="lockbox">
+    <div class="keyicon">&#128273;</div>
+    <h1>CORNERSTONE HUB</h1>
+    <div class="verse">&ldquo;Watch ye therefore... lest coming suddenly he find you sleeping.&rdquo; &mdash; Mark 13:35-36</div>
+    <input type="password" id="pw" placeholder="Enter password" onkeydown="if(event.key==='Enter')unlock()">
+    <button class="btn" onclick="unlock()">Unlock</button>
+    <div class="err" id="err"></div>
+  </div>
+</div>
+
+<div class="wrap hide" id="app">
+  <h1>CORNERSTONE HUB</h1>
+  <div class="verse">&ldquo;Except the LORD build the house, they labour in vain that build it.&rdquo; &mdash; Psalm 127:1 (KJV)</div>
+  <input type="text" class="search" id="q" placeholder="Search apps..." oninput="render()">
+  <div id="secs"></div>
+  <div class="card hide" id="editCard">
+    <h3 id="editTitle">Add App</h3>
+    <label>Name</label><input type="text" id="fName">
+    <label>URL</label><input type="text" id="fUrl" placeholder="https://...">
+    <label>Description</label><input type="text" id="fDesc">
+    <label>Section</label>
+    <select id="fSec">
+      <option value="0">Kingdom Kids</option>
+      <option value="1">Family &amp; Stewardship</option>
+      <option value="2">RealtorVera</option>
+      <option value="3">Cornerstone Studio &amp; Tools</option>
+    </select>
+    <label>Platform</label>
+    <select id="fType"><option value="gh">GitHub Pages</option><option value="as">Apps Script</option></select>
+    <button class="btn" onclick="saveEdit()">Save</button>
+    <button class="btn danger" id="delBtn" onclick="delEdit()">Remove App</button>
+    <button class="btn ghost" onclick="closeEdit()">Cancel</button>
+  </div>
+  <button class="btn ghost" onclick="openAdd()">+ Add App</button>
+  <button class="btn danger" onclick="resetAll()" style="margin-top:8px;">Reset to Defaults</button>
+  <button class="btn ghost" onclick="lockNow()" style="margin-top:8px;">&#128274; Lock</button>
+  <div class="footer">Cornerstone Studio &mdash; Glory to God alone.</div>
+</div>
+<div class="toast" id="toast">Saved</div>
+
+<script>
+function $(id) { return document.getElementById(id); }
+function toast(m) { var t = $('toast'); t.textContent = m; t.className = 'toast show'; setTimeout(function () { t.className = 'toast'; }, 1400); }
+var SECTIONS = ['Kingdom Kids', 'Family & Stewardship', 'RealtorVera', 'Cornerstone Studio & Tools'];
+var ENC = {"salt":"kG+FOJe4LpK8LQgZraMs6Q==","iv":"0capPumfBLNteZ/a","ct":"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"};
+var KEY = null;
+var apps = [];
+
+function b64ToBuf(b64) {
+  var bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+function bufToB64(buf) {
+  var arr = new Uint8Array(buf), bin = '';
+  for (var i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin);
+}
+function deriveKey(pw, saltB64) {
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), { name: 'PBKDF2' }, false, ['deriveKey']).then(function (base) {
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64ToBuf(saltB64), iterations: 150000, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']
+    );
+  });
+}
+function decrypt(key, ivB64, ctB64) {
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(ivB64) }, key, b64ToBuf(ctB64)).then(function (pt) {
+    return JSON.parse(new TextDecoder().decode(pt));
+  });
+}
+function encryptApps(key, data) {
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(data))).then(function (ct) {
+    return { iv: bufToB64(iv), ct: bufToB64(ct) };
+  });
+}
+
+function unlock() {
+  var pw = $('pw').value;
+  if (!pw) return;
+  $('err').textContent = '';
+  deriveKey(pw, ENC.salt).then(function (key) {
+    // try user-saved encrypted list first, else the built-in payload
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('ch_enc') || 'null'); } catch (e) {}
+    var src = saved || { iv: ENC.iv, ct: ENC.ct };
+    return decrypt(key, src.iv, src.ct).then(function (data) {
+      KEY = key;
+      apps = data;
+      crypto.subtle.exportKey('raw', key).then(function (raw) {
+        try { sessionStorage.setItem('ch_key', bufToB64(raw)); } catch (e) {}
+      });
+      $('lock').className = 'hide';
+      $('app').className = 'wrap';
+      render();
+    });
+  }).catch(function () {
+    // if user blob failed (e.g. corrupted), try built-in before declaring wrong password
+    deriveKey(pw, ENC.salt).then(function (key) {
+      return decrypt(key, ENC.iv, ENC.ct).then(function (data) {
+        KEY = key; apps = data;
+        $('lock').className = 'hide';
+        $('app').className = 'wrap';
+        render();
+      });
+    }).catch(function () {
+      $('err').textContent = 'Wrong password. Selah — try again.';
+    });
+  });
+}
+function tryResume() {
+  var raw = null;
+  try { raw = sessionStorage.getItem('ch_key'); } catch (e) {}
+  if (!raw) return;
+  crypto.subtle.importKey('raw', b64ToBuf(raw), { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']).then(function (key) {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('ch_enc') || 'null'); } catch (e) {}
+    var src = saved || { iv: ENC.iv, ct: ENC.ct };
+    return decrypt(key, src.iv, src.ct).then(function (data) {
+      KEY = key; apps = data;
+      $('lock').className = 'hide';
+      $('app').className = 'wrap';
+      render();
+    });
+  }).catch(function () {});
+}
+function lockNow() {
+  try { sessionStorage.removeItem('ch_key'); } catch (e) {}
+  location.reload();
+}
+function persist() {
+  if (!KEY) return;
+  encryptApps(KEY, apps).then(function (blob) {
+    try { localStorage.setItem('ch_enc', JSON.stringify(blob)); } catch (e) {}
+  });
+}
+
+var editIdx = -1;
+function render() {
+  var q = ($('q').value || '').toLowerCase();
+  var h = '';
+  for (var s = 0; s < SECTIONS.length; s++) {
+    var tiles = '', cGh = 0, cAs = 0;
+    for (var i = 0; i < apps.length; i++) {
+      var a = apps[i];
+      if (a.s !== s) continue;
+      if (q && (a.n + ' ' + (a.d || '')).toLowerCase().indexOf(q) < 0) continue;
+      if (a.t === 'gh') cGh++; else cAs++;
+      var badge = a.t === 'gh' ? '<span class="badge b-gh">GITHUB</span>' : '<span class="badge b-as">APPS SCRIPT</span>';
+      var inner = '<div class="nm">' + a.n + '</div><div class="ds">' + (a.d || '') + '</div>' +
+        (a.u ? '' : '<div class="nolink">No link yet &mdash; tap Edit, paste the /exec URL</div>') +
+        badge + '<button class="edit" onclick="openEdit(' + i + '); return false;">Edit</button>';
+      if (a.u) tiles += '<a class="tile" href="' + a.u + '" target="_blank">' + inner + '</a>';
+      else tiles += '<div class="tile">' + inner + '</div>';
+    }
+    if (tiles) {
+      h += '<div class="sec"><h2>' + SECTIONS[s] + ' <span class="count">' + cGh + ' GitHub &bull; ' + cAs + ' Apps Script</span></h2>' + tiles + '</div>';
+    }
+  }
+  $('secs').innerHTML = h || '<div class="verse">No apps match.</div>';
+}
+function openEdit(i) {
+  editIdx = i;
+  $('editTitle').textContent = 'Edit App';
+  $('fName').value = apps[i].n; $('fUrl').value = apps[i].u; $('fDesc').value = apps[i].d || '';
+  $('fSec').value = String(apps[i].s); $('fType').value = apps[i].t;
+  $('delBtn').style.display = 'block';
+  $('editCard').className = 'card';
+  $('editCard').scrollIntoView();
+}
+function openAdd() {
+  editIdx = -1;
+  $('editTitle').textContent = 'Add App';
+  $('fName').value = ''; $('fUrl').value = ''; $('fDesc').value = '';
+  $('delBtn').style.display = 'none';
+  $('editCard').className = 'card';
+  $('editCard').scrollIntoView();
+}
+function saveEdit() {
+  var o = { n: $('fName').value || 'App', u: $('fUrl').value, d: $('fDesc').value, s: parseInt($('fSec').value, 10), t: $('fType').value };
+  if (editIdx < 0) apps.push(o); else apps[editIdx] = o;
+  closeEdit(); persist(); render(); toast('Saved');
+}
+function delEdit() {
+  if (editIdx >= 0) apps.splice(editIdx, 1);
+  closeEdit(); persist(); render(); toast('Removed');
+}
+function closeEdit() { $('editCard').className = 'card hide'; }
+function resetAll() {
+  try { localStorage.removeItem('ch_enc'); } catch (e) {}
+  location.reload();
+}
+tryResume();
+</script>
+</body>
+</html>
